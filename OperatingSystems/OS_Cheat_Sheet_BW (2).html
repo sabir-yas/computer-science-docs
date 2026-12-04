@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OS Cheat Sheet</title>
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 6.4px;
+    line-height: 1.22;
+    color: #000;
+    background: #fff;
+    width: 8.5in;
+  }
+  .page {
+    width: 8.5in;
+    height: 11in;
+    padding: 0.13in 0.15in;
+    page-break-after: always;
+    break-after: page;
+    display: flex;
+    flex-direction: column;
+  }
+  .hdr {
+    font-size: 7.8px;
+    font-weight: 900;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-top: 2px solid #000;
+    border-bottom: 2px solid #000;
+    padding: 1px 0;
+    margin-bottom: 2.5px;
+    flex-shrink: 0;
+  }
+  .body-wrap { flex: 1; min-height: 0; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2.5px; height: 100%; align-content: start; }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 2.5px; height: 100%; align-content: start; }
+  .col { }
+  .sec {
+    border: 1px solid #000;
+    padding: 2px 2.5px;
+    margin-bottom: 2px;
+  }
+  .sec-title {
+    font-size: 6.9px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #000;
+    margin-bottom: 1.5px;
+    padding-bottom: 0.8px;
+  }
+  .sub {
+    font-size: 6.3px;
+    font-weight: 700;
+    margin: 1.5px 0 0.5px;
+    text-decoration: underline;
+  }
+  p, li { font-size: 6.4px; margin-bottom: 0.4px; }
+  ul { padding-left: 7px; list-style: disc; }
+  li { margin-bottom: 0.3px; }
+  .kv { display: flex; gap: 2px; margin-bottom: 0.4px; }
+  .k { font-weight: 700; min-width: 74px; flex-shrink: 0; font-size: 6.2px; }
+  .v { font-size: 6.2px; }
+  .f {
+    font-family: 'Courier New', monospace;
+    font-size: 5.9px;
+    background: #eee;
+    border: 1px solid #999;
+    padding: 0.8px 2.5px;
+    display: block;
+    margin: 1px 0;
+  }
+  .row { display: flex; gap: 2px; margin-bottom: 0.5px; font-size: 6.3px; }
+  .rn { font-weight: 700; min-width: 58px; flex-shrink: 0; }
+  .div { height: 1px; background: #bbb; margin: 1.5px 0; }
+  b { font-weight: 700; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 6px; margin: 1px 0; }
+  .tbl th { background: #ddd; font-weight: 700; padding: 0.8px 2px; border: 1px solid #999; text-align: left; }
+  .tbl td { padding: 0.8px 2px; border: 1px solid #999; }
+  @media print {
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== PAGE 1: FRONT ========== -->
+<div class="page">
+<div class="hdr">OS Cheat Sheet — Ch 8–14 — Silberschatz 10th Ed — FRONT</div>
+<div class="body-wrap">
+<div class="grid3">
+
+<!-- COL 1: CH8 -->
+<div class="col">
+<div class="sec">
+  <div class="sec-title">Ch 8 — Deadlocks</div>
+  <div class="sub">4 Necessary Conditions (ALL must hold simultaneously)</div>
+  <div class="kv"><span class="k">Mutual Exclusion</span><span class="v">≥1 resource held in non-sharable mode; only one thread at a time can use it</span></div>
+  <div class="kv"><span class="k">Hold &amp; Wait</span><span class="v">holding ≥1 resource while waiting to acquire more currently held by others</span></div>
+  <div class="kv"><span class="k">No Preemption</span><span class="v">resources only released voluntarily by the holder after completing its task</span></div>
+  <div class="kv"><span class="k">Circular Wait</span><span class="v">set {T0,…Tn}: T0 waits for resource held by T1, T1 waits for resource held by T2, … Tn waits for resource held by T0</span></div>
+  <div class="sub">Resource-Allocation Graph</div>
+  <div class="kv"><span class="k">Request edge Ti→Rj</span><span class="v">thread waiting for resource instance (circle → rectangle)</span></div>
+  <div class="kv"><span class="k">Assignment Rj→Ti</span><span class="v">resource instance allocated to thread (dot in rectangle → circle)</span></div>
+  <p><b>No cycle</b> → no deadlock. <b>Cycle + single instance per type</b> → deadlock (necessary &amp; sufficient). <b>Cycle + multiple instances</b> → possible deadlock only (necessary but not sufficient).</p>
+  <div class="sub">Livelock vs Deadlock</div>
+  <div class="kv"><span class="k">Deadlock</span><span class="v">threads blocked forever — waiting on events only other deadlocked threads can cause</span></div>
+  <div class="kv"><span class="k">Livelock</span><span class="v">threads NOT blocked but keep retrying same failing action indefinitely — no progress made. Fix: randomized retry backoff (Ethernet collision backoff). Less common than deadlock but also a liveness failure.</span></div>
+  <div class="sub">3 Methods for Handling Deadlocks</div>
+  <div class="row"><span class="rn">Prevention</span>structurally ensure ≥1 of the 4 conditions cannot hold (constrain how requests are made)</div>
+  <div class="row"><span class="rn">Avoidance</span>use advance resource-need declarations to never enter unsafe state (Banker's algorithm)</div>
+  <div class="row"><span class="rn">Detection+Recovery</span>allow deadlock to occur, periodically detect it, then recover</div>
+  <div class="row"><span class="rn">Ignore (Ostrich)</span>pretend it never occurs — used by most OSes (Linux, Windows). Cheapest. Programmers handle it themselves.</div>
+  <div class="sub">Prevention — Break One Condition</div>
+  <div class="kv"><span class="k">Mutual Exclusion</span><span class="v">Cannot prevent for non-sharable resources (mutex locks are inherently non-sharable). Sharable resources (read-only files) cannot cause deadlock.</span></div>
+  <div class="kv"><span class="k">Hold &amp; Wait</span><span class="v">① Request ALL resources before execution starts (impractical; low utilization), OR ② release all held resources before requesting more. Both cause starvation risk for processes needing many popular resources.</span></div>
+  <div class="kv"><span class="k">No Preemption</span><span class="v">If thread must wait, automatically preempt all its held resources. Works for CPU registers, DB transactions (can checkpoint/rollback). NOT applicable to mutex locks or semaphores.</span></div>
+  <div class="kv"><span class="k">Circular Wait</span><span class="v">Impose total ordering F:R→N on all resource types; threads must request only in increasing order of enumeration. Most practical. Linux lockdep tool verifies lock ordering at runtime.</span></div>
+  <div class="sub">Banker's Algorithm — Deadlock Avoidance (multiple instances)</div>
+  <div class="kv"><span class="k">Available[m]</span><span class="v">number of free instances of each of the m resource types</span></div>
+  <div class="kv"><span class="k">Max[n×m]</span><span class="v">maximum demand of each of the n threads (declared at thread entry)</span></div>
+  <div class="kv"><span class="k">Allocation[n×m]</span><span class="v">resources currently allocated to each thread</span></div>
+  <div class="kv"><span class="k">Need[n×m]</span><span class="v">remaining need = Max − Allocation (what thread may still request)</span></div>
+  <div class="f">Need[i][j] = Max[i][j] − Allocation[i][j]</div>
+  <div class="sub">Safety Algorithm O(m×n²) — determines if system is in safe state</div>
+  <p>1. Work = Available; Finish[i] = false for all i</p>
+  <p>2. Find i: Finish[i]=false AND Need_i ≤ Work (thread can complete with available resources)</p>
+  <p>3. Work += Alloc_i; Finish[i] = true; go to step 2 (simulate thread finishing, return resources)</p>
+  <p>4. If all Finish[i]=true → <b>SAFE STATE</b> (safe sequence exists); else UNSAFE</p>
+  <div class="sub">Resource-Request Algorithm</div>
+  <p>1. If Request_i &gt; Need_i → <b>ERROR</b> (thread exceeded its declared maximum)</p>
+  <p>2. If Request_i &gt; Available → <b>WAIT</b> (not enough resources available right now)</p>
+  <p>3. Pretend-allocate: Available−=Request_i; Alloc_i+=Request_i; Need_i−=Request_i</p>
+  <p>4. Run Safety Algorithm on new state. If safe → grant; else restore old state, Ti must wait.</p>
+  <p><b>Safe</b> ≠ deadlock-free. <b>Unsafe</b> state may lead to deadlock. All deadlocked states are unsafe; not all unsafe states are deadlocked. Avoidance keeps system always in safe state.</p>
+  <div class="sub">Detection Algorithm (multiple instances) O(m×n²)</div>
+  <p>Like Safety but: init Finish[i]=false only if Alloc_i ≠ 0; use <b>Request</b> matrix (actual current requests) not Need. After algorithm: Finish[i]=false → Ti is deadlocked. Detection frequency tradeoff: every request (max info, max overhead) vs periodically (e.g., when CPU utilization falls below 40%).</p>
+  <div class="sub">Recovery from Deadlock</div>
+  <div class="row"><span class="rn">Abort All</span>terminate all deadlocked processes. Breaks cycle immediately. High cost: lose all partial computations; must restart.</div>
+  <div class="row"><span class="rn">Abort One-by-One</span>abort one deadlocked process, rerun detection algorithm; repeat until no deadlock. Very expensive (detection run after each abort). Victim choice: priority, runtime so far, resources held/needed, # of processes that will be affected.</div>
+  <div class="row"><span class="rn">Preempt Resources</span>select victim (minimize cost), preempt its resources, rollback process to safe state (total rollback = restart; partial = complex). Avoid starvation: include number of prior rollbacks in cost factor so same process is not always chosen.</div>
+  <div class="sub">Deadlock vs. Starvation</div>
+  <p><b>Starvation</b>: process waits indefinitely but system is not deadlocked (other processes make progress). Can occur with priority-based or age-based scheduling. Fix: aging (gradually increase priority of waiting processes); limit victim preemptions per process.</p>
+  <div class="sub">Wait-for Graph (single instance per resource type)</div>
+  <p>Simplified resource-allocation graph: remove resource nodes, collapse edges. Edge Ti→Tj means Ti is waiting for Tj to release a resource. Deadlock ↔ cycle in wait-for graph. Maintain graph; invoke O(n²) cycle detection algorithm periodically.</p>
+</div>
+</div>
+
+<!-- COL 2: CH9 -->
+<div class="col">
+<div class="sec">
+  <div class="sec-title">Ch 9 — Main Memory ★ 30-pt Comprehensive Topic</div>
+  <div class="sub">Address Binding — When are symbolic addresses mapped to physical?</div>
+  <div class="kv"><span class="k">Compile-time</span><span class="v">generates absolute code; process must load at same location always; must recompile if start location changes. Rare today.</span></div>
+  <div class="kv"><span class="k">Load-time</span><span class="v">compiler generates relocatable code; linker/loader binds at load time; rebinding only requires reload, not recompile.</span></div>
+  <div class="kv"><span class="k">Execution-time</span><span class="v">binding delayed until runtime; process can move in memory during execution; requires MMU hardware; used by all modern OSes.</span></div>
+  <div class="sub">Logical vs. Physical Address Space</div>
+  <div class="kv"><span class="k">Logical (virtual)</span><span class="v">address generated by CPU; what program sees; range 0 to max</span></div>
+  <div class="kv"><span class="k">Physical</span><span class="v">address seen by memory unit; loaded into memory-address register</span></div>
+  <div class="kv"><span class="k">MMU</span><span class="v">Memory Management Unit: hardware maps logical → physical at runtime. Run-time binding creates separation between logical and physical address spaces.</span></div>
+  <div class="kv"><span class="k">Relocation register</span><span class="v">physical = logical + relocation register (base value). User program never accesses real physical addresses — only logical addresses.</span></div>
+  <div class="kv"><span class="k">Logical addr space</span><span class="v">set of all logical addresses generated by a program</span></div>
+  <div class="kv"><span class="k">Physical addr space</span><span class="v">set of all physical addresses corresponding to those logical addresses</span></div>
+  <div class="kv"><span class="k">Dynamic loading</span><span class="v">routine not loaded until it is called. All routines kept on disk in relocatable format. Useful for large programs with rarely-used error handlers. No special OS support required — programmer's responsibility.</span></div>
+  <div class="kv"><span class="k">DLL / Shared libs</span><span class="v">linked at execution time (not compile time). One copy shared by all processes needing it — saves memory (40 processes × 2MB libc = 80MB without sharing vs 2MB with sharing). Requires OS support. Stub in code locates/loads library. Version numbers prevent incompatibility.</span></div>
+  <div class="sub">Contiguous Memory Allocation</div>
+  <div class="kv"><span class="k">Base register</span><span class="v">smallest legal physical address for the process</span></div>
+  <div class="kv"><span class="k">Limit register</span><span class="v">size of logical address range; CPU hardware checks every single memory access; violation → trap to OS</span></div>
+  <div class="row"><span class="rn">First Fit</span>allocate first hole big enough. Can start from beginning or where last search ended. Fastest in practice. Generally preferred.</div>
+  <div class="row"><span class="rn">Best Fit</span>allocate smallest sufficient hole. Must scan entire list unless sorted. Produces smallest leftover hole (but may be too small to be useful).</div>
+  <div class="row"><span class="rn">Worst Fit</span>allocate largest hole. Must scan all. Produces largest leftover. Worst utilization overall — not recommended.</div>
+  <p>Simulations: first fit &amp; best fit both better than worst fit. First fit generally faster. Neither first nor best clearly dominates.</p>
+  <div class="sub">Fragmentation</div>
+  <div class="kv"><span class="k">External frag</span><span class="v">total free memory sufficient for request but not contiguous; scattered holes. 50% rule: for N allocated blocks, 0.5N blocks wasted → 1/3 of memory wasted. Fix: compaction — shuffle processes together to consolidate holes (requires dynamic relocation; expensive; must be done carefully).</span></div>
+  <div class="kv"><span class="k">Internal frag</span><span class="v">allocated partition larger than requested (fixed-size blocks). Common in last page of paged process (avg ½ page wasted per process). Also in buddy system allocation.</span></div>
+  <div class="sub">Paging — Core Concepts</div>
+  <div class="kv"><span class="k">Frame</span><span class="v">fixed-size block of physical memory (hardware-defined size, power of 2, typically 4KB–1GB)</span></div>
+  <div class="kv"><span class="k">Page</span><span class="v">fixed-size block of logical memory (same size as frame)</span></div>
+  <div class="kv"><span class="k">Page table</span><span class="v">per-process mapping of page# → frame#. Stored in PCB. PTBR register points to it. OS maintains copy for each process.</span></div>
+  <div class="kv"><span class="k">Frame table</span><span class="v">system-wide; one entry per physical frame; tracks free/allocated status and which process/page occupies each frame</span></div>
+  <div class="kv"><span class="k">No external frag</span><span class="v">any free frame can be assigned to any page — no contiguity needed. Internal frag only in last page of process (on average ½ page).</span></div>
+  <div class="f">Logical addr: [ page# p | offset d ]   (p uses m−n bits, d uses n bits, total m bits)</div>
+  <div class="f">Physical addr: [ frame# f | offset d ]  (offset d is unchanged — same bit pattern)</div>
+  <div class="f">Page size = 2ⁿ bytes; addr space = 2ᵐ bytes → page# = top(m−n)bits, offset = low n bits</div>
+  <div class="f">Physical addr = (frame# × page_size) + offset</div>
+  <p><b>Example:</b> 32-byte mem, 4-byte pages (n=2, m=4). Logical 13=1101₂ → page=11₂=3, offset=01₂=1. Page 3 maps to frame 2 (from page table). Physical = 2×4+1 = 9.</p>
+  <div class="sub">TLB (Translation Look-aside Buffer)</div>
+  <div class="kv"><span class="k">What</span><span class="v">small, fast hardware cache (32–1024 entries). Associative memory: all entries searched simultaneously in one cycle. Part of CPU pipeline — adds essentially zero penalty on hit.</span></div>
+  <div class="kv"><span class="k">TLB hit</span><span class="v">page# found → frame# returned immediately, no extra memory access needed</span></div>
+  <div class="kv"><span class="k">TLB miss</span><span class="v">must access page table in main memory → total 2 memory accesses. Then add entry to TLB (replace LRU or random if full).</span></div>
+  <div class="kv"><span class="k">ASID</span><span class="v">Address-Space Identifier: stored per TLB entry to identify owning process. Allows multiple processes' entries to coexist in TLB without flushing on context switch. Without ASID: full TLB flush on every context switch (expensive).</span></div>
+  <div class="kv"><span class="k">Wired entries</span><span class="v">TLB entries that cannot be evicted (used for critical kernel code)</span></div>
+  <div class="f">EAT = α×(t_TLB + t_mem) + (1−α)×(t_TLB + 2×t_mem)   where α = TLB hit ratio</div>
+  <div class="f">α=0.80, t_mem=10ns → EAT = 0.8×(0+10) + 0.2×(0+20) = 12ns  → 20% slowdown</div>
+  <div class="f">α=0.99, t_mem=10ns → EAT = 0.99×10 + 0.01×20 = 10.1ns  → 1% slowdown</div>
+  <div class="sub">Page Table Structures</div>
+  <div class="row"><span class="rn">Hierarchical</span>Divide page table itself into pages. 2-level (IA-32): logical = [p1: 10b | p2: 10b | d: 12b]. Outer page table → inner page table → frame. Also called forward-mapped. Good for 32-bit; impractical for 64-bit (would need 7 levels for UltraSPARC).</div>
+  <div class="row"><span class="rn">Hashed</span>hash(virtual page#) → linked list of (vpn, frame#, next ptr) — handles collisions. Good for sparse &gt;32-bit address spaces. Clustered variant: each hash entry covers 16 contiguous pages — fewer entries, better for sparse spaces.</div>
+  <div class="row"><span class="rn">Inverted</span>ONE global table, one entry per physical frame. Entry=(pid, page#). Saves memory vs per-process tables. Slow: search for (pid,page#) match → use hash. Problem: shared memory hard (one physical frame = one entry). Used in IBM RS/6000, UltraSPARC.</div>
+  <div class="sub">Protection, Shared Pages, Swapping</div>
+  <div class="kv"><span class="k">Valid-Invalid bit</span><span class="v">per page-table entry. v=page in process logical addr space (legal); i=page not in process space (trap). Also used for demand paging: i=page currently on disk (page fault).</span></div>
+  <div class="kv"><span class="k">PTLR</span><span class="v">Page-Table Length Register: bounds-checks every logical address against table size. Access beyond table → trap.</span></div>
+  <div class="kv"><span class="k">Shared pages</span><span class="v">Reentrant (non-self-modifying) code: multiple processes' page tables can point to same physical frames. Read-only enforced by OS. Example: 40 processes sharing libc (2MB) → 2MB total vs 80MB without sharing. DLLs implemented this way.</span></div>
+  <div class="kv"><span class="k">Standard swapping</span><span class="v">entire process moved to backing store. Very slow (entire process I/O); rarely used in modern systems except under extreme memory pressure (Solaris still uses it).</span></div>
+  <div class="kv"><span class="k">Paging-based swap</span><span class="v">individual pages swapped out (page-out) or in (page-in). Modern standard. Much lower overhead than standard swapping.</span></div>
+  <div class="kv"><span class="k">Mobile (iOS/Android)</span><span class="v">NO swapping at all. iOS: removes read-only pages on memory pressure (re-load from flash if needed); never removes modified pages; terminates processes that don't free memory. Android: similar; writes app state to flash before terminating so it can restart quickly. Reason: flash I/O slower + limited write cycles.</span></div>
+  <div class="sub">Intel &amp; ARM Architectures</div>
+  <div class="kv"><span class="k">IA-32</span><span class="v">Segmentation (LDT/GDT) + paging. 2-level for 4KB pages; single-level for 4MB pages. CR3 = page directory base.</span></div>
+  <div class="kv"><span class="k">PAE (IA-32)</span><span class="v">3-level paging; 36-bit physical (64GB) with 32-bit virtual. Entries expanded to 64 bits. Supported by Linux/macOS; not 32-bit Windows.</span></div>
+  <div class="kv"><span class="k">x86-64</span><span class="v">AMD64 (Intel adopted). 4-level paging. 48-bit virtual (top 16 bits sign-extended). 4KB/2MB/1GB pages. 52-bit physical address space.</span></div>
+  <div class="kv"><span class="k">ARMv8</span><span class="v">4KB/16KB/64KB translation granules; up to 4-level paging; 48-bit virtual. TTBR0=user, TTBR1=kernel. Two-level TLB: micro TLBs (L1, per instr/data) + main TLB (L2). Most widely made arch (&gt;100B chips); iPhone, iPad, most Android.</span></div>
+</div>
+</div>
+
+<!-- COL 3: CH10 -->
+<div class="col">
+<div class="sec">
+  <div class="sec-title">Ch 10 — Virtual Memory</div>
+  <div class="sub">Background &amp; Benefits</div>
+  <p>Execute processes NOT completely in memory. Benefits: ① Programs larger than physical RAM can run. ② Less I/O to load. ③ More processes fit → better CPU utilization. ④ Programmers freed from memory-size concerns. Virtual addr space: text at bottom, heap grows up, stack grows down, sparse hole between.</p>
+  <div class="sub">Demand Paging</div>
+  <ul>
+    <li>Load pages ONLY when they are actually referenced — never load pages that aren't accessed</li>
+    <li>Valid-invalid bit per page table entry: <b>v</b>=page in physical memory, <b>i</b>=page on backing store</li>
+    <li>Access to page with i-bit set → hardware generates <b>page fault trap</b></li>
+    <li><b>Pure demand paging</b>: start process with ZERO pages loaded; fault on first instruction</li>
+    <li><b>Locality of reference</b>: programs access small set of pages at any given time → page fault rate drops quickly after initial startup; makes demand paging practical</li>
+    <li>Hardware required: page table with valid/invalid bits + backing store (swap device) + ability to restart any instruction after fault</li>
+  </ul>
+  <div class="sub">Page Fault Handling (6 steps)</div>
+  <p>1. CPU accesses page → page table shows invalid bit → hardware trap to OS. 2. OS checks internal table: illegal access → terminate process; legal but not in memory → continue. 3. Find a free frame (from free-frame list; zeroed out for security = zero-fill-on-demand). 4. Schedule disk I/O: read desired page from backing store into free frame. 5. When I/O completes: update page table (set frame#, set valid bit). 6. Restart the instruction that caused the fault — process continues as if page was always in memory.</p>
+  <div class="f">EAT = (1−p)×ma + p×page_fault_time</div>
+  <div class="f">p = page fault rate, ma ≈ 200ns (memory access), page_fault_time ≈ 8ms (HDD)</div>
+  <div class="f">EAT = (1−p)×200 + p×8,000,000 = 200 + 7,999,800×p  nanoseconds</div>
+  <div class="f">For &lt;10% slowdown (EAT ≤ 220ns): p &lt; 0.0000025 → max 1 fault per 400,000 accesses!</div>
+  <div class="sub">Copy-on-Write (CoW) — fork() optimization</div>
+  <p>After fork(), parent and child share ALL pages (marked copy-on-write). On first write by either process to a shared page → OS allocates new frame, copies page, maps it for the writing process. Unmodified pages remain shared forever — never copied. Only modified (writable) pages are marked CoW; code pages are always read-only and shared. Drastically reduces fork() time and memory usage. Used in Linux, macOS, Windows. <b>vfork()</b>: child uses parent's address space directly — zero copying; parent suspended; only safe if child calls exec() immediately after.</p>
+  <div class="sub">Page Replacement Algorithms</div>
+  <div class="kv"><span class="k">Modify/dirty bit</span><span class="v">set by hardware on ANY write to page. If modify=0 (clean) → page can be discarded without disk write on replacement → saves one I/O. If modify=1 (dirty) → must write to backing store before reuse. Reduces page-fault service time by ~50% for clean pages.</span></div>
+  <div class="row"><span class="rn">FIFO</span>Replace oldest page (longest time in memory). Maintain queue; replace head, add new page to tail. Simple. Suffers <b>Belady's Anomaly</b>: more frames can cause MORE page faults (counterintuitive). Example with ref string 7,0,1,2,0,3,0,4,2,3,0,3,2,1,2,0,1,7,0,1: <b>15 faults</b> with 3 frames.</div>
+  <div class="row"><span class="rn">OPT / MIN</span>Replace page that won't be used for the LONGEST time in the future. Provably optimal (lowest possible fault rate). Requires future knowledge → <b>cannot be implemented</b> in a real OS. Used only as benchmark to evaluate other algorithms. <b>9 faults</b> on above example. No Belady's anomaly.</div>
+  <div class="row"><span class="rn">LRU</span>Replace Least Recently Used. <b>Stack algorithm</b> → no Belady's anomaly. <b>12 faults</b>. Implementation: ① Counter: copy clock to page-table entry on each reference; replace smallest counter (needs search). ② Stack: doubly-linked list; move referenced page to top (6 ptr changes); replace bottom (no search). Both need hardware support on every memory access.</div>
+  <div class="row"><span class="rn">Second-Chance</span>FIFO + reference bit. Oldest page: ref=0 → replace; ref=1 → give second chance (clear bit, reset time, move to back). <b>Clock algorithm</b>: circular queue with hand pointer. Degenerates to FIFO if all bits=1. Practical, widely used.</div>
+  <div class="row"><span class="rn">Enhanced 2nd Chance</span>(ref,modify) pairs: (0,0)=best (not used, clean); (0,1) not used but dirty; (1,0) used, clean; (1,1)=worst (used+dirty). May scan queue 4 times. Prefers clean pages → fewer writes. Used in macOS.</div>
+  <div class="row"><span class="rn">LFU</span>Replace page with lowest reference count. Problem: heavily-used-initially page accumulates high count and never gets replaced even when no longer needed. Fix: periodically shift counts right (exponential decay). Not commonly used.</div>
+  <div class="row"><span class="rn">MFU</span>Replace most frequently used page (logic: lowest count = just arrived = not yet used). Uncommon; neither LFU nor MFU approximates OPT well.</div>
+  <div class="kv"><span class="k">Stack algorithm</span><span class="v">for n frames, set of pages in memory ⊆ set of pages for n+1 frames. LRU and OPT are stack algorithms → immune to Belady's anomaly. FIFO is NOT a stack algorithm → can exhibit Belady's.</span></div>
+  <div class="sub">Frame Allocation Policies</div>
+  <div class="kv"><span class="k">Min frames</span><span class="v">must have enough frames for all pages referenced in one instruction (architecture-defined minimum). Example: instruction + two indirect operands = up to 6 frames needed.</span></div>
+  <div class="kv"><span class="k">Equal allocation</span><span class="v">m frames ÷ n processes equally. Simple but ignores different working set sizes.</span></div>
+  <div class="kv"><span class="k">Proportional alloc</span><span class="v">aᵢ = (sᵢ/ΣSᵢ)×m where sᵢ=process virtual size. Example: m=62 frames, p1=10KB, p2=127KB → a1=10/137×62≈4, a2=127/137×62≈57.</span></div>
+  <div class="kv"><span class="k">Priority alloc</span><span class="v">frame ratio based on priority, not size. High-priority process can take frames from low-priority.</span></div>
+  <div class="kv"><span class="k">Global repl.</span><span class="v">select victim from ANY frame (steal from other processes). Better throughput; variable per-process performance. Most common. Reaper reclaims pages when free frames fall below threshold. Linux OOM killer terminates highest-scored process under critical memory pressure.</span></div>
+  <div class="kv"><span class="k">Local repl.</span><span class="v">select victim only from process's own allocated frames. Consistent per-process performance. May leave frames unused while other processes thrash.</span></div>
+  <div class="kv"><span class="k">NUMA aware</span><span class="v">Non-Uniform Memory Access: allocate frames close to CPU running the process. Linux: scheduling domains; Solaris: lgroups (locality groups). Minimizes memory latency and cache misses.</span></div>
+  <div class="sub">Thrashing &amp; Working-Set Model</div>
+  <p><b>Thrashing</b>: process has fewer frames than its working set → constant page faults → spending more time paging than executing. System-level: CPU utilization drops → OS adds more processes → fewer frames each → more thrashing → CPU utilization drops further. Fix: local/priority replacement; working-set model; PFF.</p>
+  <div class="f">Working set WSSᵢ = # distinct pages referenced in most recent Δ page references for process i</div>
+  <div class="f">D = ΣWSSᵢ = total frame demand. If D &gt; m (total frames available) → thrashing → suspend a process</div>
+  <p>Δ too small: misses locality. Δ too large: spans multiple localities. Δ=∞: all pages ever touched. Approximate with timer interrupts + reference bits (e.g., interrupt every 5,000 refs, keep 2 history bits).</p>
+  <div class="sub">Page-Fault Frequency (PFF)</div>
+  <p>Direct control of thrashing. Set upper bound (UB) and lower bound (LB) on acceptable page fault rate. Actual rate &gt; UB → add a frame. Rate &lt; LB → remove a frame. If rate high but no free frames → suspend a process, redistribute its frames to high-fault-rate processes.</p>
+  <div class="sub">Kernel Memory Allocation</div>
+  <div class="kv"><span class="k">Buddy System</span><span class="v">power-of-2 sizes: 4KB, 8KB, 16KB, 32KB, 64KB… Request 21KB → allocate 32KB (next power of 2 = internal frag). On free: check adjacent buddy of same size — if also free, coalesce into larger block (fast merging). Problem: severe internal fragmentation — 33KB request requires 64KB block (50% waste guaranteed).</span></div>
+  <div class="kv"><span class="k">Slab Allocation</span><span class="v">one cache per kernel struct (task_struct≈1.7KB, semaphore, file, etc.). Slab=1+ contiguous pages. Objects pre-initialized. States: Full/Partial/Empty. Allocate from Partial first; then Empty; then new slab. Benefits: zero fragmentation; fast (reuse pre-initialized objects). Linux: SLAB→SLUB (default since 2.6.24)→SLOB (embedded).</span></div>
+  <div class="kv"><span class="k">Memory Compression</span><span class="v">instead of paging out to disk: compress modified frames into fewer frames (e.g., 3 frames → 1 compressed frame). Compressed frames stored in separate list. On access: page fault → decompress. Faster than disk even on SSD. WKdm (Apple, ~2:1 ratio) and Xpress (Microsoft) algorithms. Used in iOS, Android, Windows 10, macOS 10.9+. Best practice on mobile: avoid swapping entirely.</span></div>
+  <div class="sub">Other VM Considerations</div>
+  <div class="kv"><span class="k">Prepaging</span><span class="v">bring predicted pages into memory before faults occur (working-set-based). Reduces initial fault storm. Cost-effective only if fraction α of prepaged pages are actually used soon. If α≈0: prepaging loses. If α≈1: prepaging wins.</span></div>
+  <div class="kv"><span class="k">Page size tradeoffs</span><span class="v">Smaller pages: less internal frag, better locality match, more faults, larger page table. Larger pages: fewer faults, smaller table, better I/O efficiency (amortize seek/latency), more internal frag. Historical trend: growing larger (4KB typical today; Linux huge pages 2MB/1GB).</span></div>
+  <div class="kv"><span class="k">TLB reach</span><span class="v">TLB entries × page size = total memory addressable without page table access. Increase by: more entries (expensive hardware) or larger pages (may increase frag). Support for multiple page sizes (4KB+2MB+1GB in x86-64) maximizes reach and reduces TLB misses for large working sets.</span></div>
+  <div class="kv"><span class="k">Program structure</span><span class="v">row-major array access (C/C++) = sequential page access = good locality. Column-major on row-major storage = random page access = many faults. Compiler optimization and data structure choice significantly impact page fault rate.</span></div>
+</div>
+</div>
+
+</div><!-- end grid3 -->
+</div><!-- end body-wrap -->
+</div><!-- end page 1 -->
+
+
+<!-- ========== PAGE 2: BACK ========== -->
+<div class="page">
+<div class="hdr">OS Cheat Sheet — Ch 11–14 — Silberschatz 10th Ed — BACK</div>
+<div class="body-wrap">
+<div class="grid4">
+
+<!-- COL 1: CH11 -->
+<div class="col">
+<div class="sec">
+  <div class="sec-title">Ch 11 — Mass-Storage Structure</div>
+  <div class="sub">HDD Physical Structure</div>
+  <div class="kv"><span class="k">Platter</span><span class="v">flat circular magnetic disk (1.8–3.5 inches). Read-write heads fly above both surfaces on extremely thin air cushion (microns).</span></div>
+  <div class="kv"><span class="k">Track</span><span class="v">concentric circles on platter surface. Thousands per disk.</span></div>
+  <div class="kv"><span class="k">Sector</span><span class="v">subdivision of track; smallest transfer unit. Was 512B; now commonly 4KB. Hundreds of sectors per track on outer zones.</span></div>
+  <div class="kv"><span class="k">Cylinder</span><span class="v">set of tracks at same arm position across ALL platters simultaneously. Accessing within a cylinder = no seek needed.</span></div>
+  <div class="kv"><span class="k">Disk arm</span><span class="v">moves all read-write heads together as a unit. One arm assembly for all platters.</span></div>
+  <div class="kv"><span class="k">Seek time</span><span class="v">arm moves to target cylinder. Typical avg: ~5ms. Dominates access time. Goal of scheduling algorithms: minimize total seek time.</span></div>
+  <div class="kv"><span class="k">Rotational latency</span><span class="v">platter rotates until target sector is under head. At 7200 RPM: full rotation = 8.3ms; avg latency = ~4.2ms. (60sec/RPM ÷ 2)</span></div>
+  <div class="kv"><span class="k">Transfer time</span><span class="v">actual data transfer from/to head: ~0.05ms. Negligible compared to seek+latency (~8ms total typical).</span></div>
+  <div class="kv"><span class="k">Head crash</span><span class="v">head contacts platter surface → destroys magnetic material → disk unusable. Data lost without backup/RAID.</span></div>
+  <div class="kv"><span class="k">CAV vs CLV</span><span class="v">Constant Angular Velocity (HDD): fixed RPM, variable bit density (more sectors on outer tracks). Constant Linear Velocity (CD/DVD): fixed density, variable RPM.</span></div>
+  <div class="kv"><span class="k">LBA</span><span class="v">Logical Block Address: 1D array mapping. Sector 0 = first sector, first track, outermost cylinder. Sequential LBAs ≈ sequential physical locations (scheduling can exploit this).</span></div>
+  <div class="sub">NVM / SSD / Flash</div>
+  <div class="kv"><span class="k">Pros</span><span class="v">no moving parts → no seek time, no rotational latency; lower power; more shock-resistant; faster random I/O (100K+ IOPS vs 100s for HDD)</span></div>
+  <div class="kv"><span class="k">Cons</span><span class="v">higher cost/GB; limited write endurance (~100K program-erase cycles); cannot overwrite in-place (must erase before write); erase granularity (block) larger than write granularity (page)</span></div>
+  <div class="kv"><span class="k">NAND ops speed</span><span class="v">read (fastest) &lt; write (slower) &lt;&lt; erase (block-level, slowest)</span></div>
+  <div class="kv"><span class="k">DWPD</span><span class="v">Drive Writes Per Day: lifespan metric for NVM. 1TB @ 5 DWPD = 5TB/day allowed over warranty period.</span></div>
+  <div class="kv"><span class="k">FTL</span><span class="v">Flash Translation Layer: controller firmware mapping logical block addresses → physical NAND pages. Maintains mapping table, tracks valid/invalid pages. Transparent to OS and file system.</span></div>
+  <div class="kv"><span class="k">Garbage Collection</span><span class="v">NAND accumulates invalid pages (old versions of written data). GC: copy valid pages from partially-invalid block to free space, then erase entire block, add to free pool. Runs in background using over-provisioned space.</span></div>
+  <div class="kv"><span class="k">Write amplification</span><span class="v">one application write can trigger multiple GC reads and writes. Ratio &gt;1 means device doing more I/O than application requested. Degrades performance and lifespan.</span></div>
+  <div class="kv"><span class="k">Over-provisioning</span><span class="v">~20% of raw NAND capacity reserved for GC staging area and wear leveling buffer. Not visible to OS as usable capacity.</span></div>
+  <div class="kv"><span class="k">Wear leveling</span><span class="v">FTL distributes writes evenly across all NAND blocks to prevent any block reaching erase limit prematurely while others remain lightly used.</span></div>
+  <div class="kv"><span class="k">NVMe</span><span class="v">NVM Express: NVM device connects directly to PCIe system bus, bypassing slower SATA/SAS HBA. Much lower latency, higher queue depth (65K queues × 65K commands vs SATA's 1 queue × 32 commands).</span></div>
+  <div class="kv"><span class="k">RAM drive</span><span class="v">DRAM used as storage device (Linux: /dev/ram; /tmp as tmpfs). Extremely fast but volatile — lost on crash. Used for temporary files needing max speed.</span></div>
+  <div class="sub">HDD Disk Scheduling Algorithms</div>
+  <div class="row"><span class="rn">FCFS</span>First-Come First-Served: service requests in arrival order. Fair, simple. Inefficient: wild arm movement. Example: head=53, requests={98,183,37,122,14,124,65,67} → services 53→98→183→37→122→14→124→65→67 = <b>640 cylinders</b> total travel. Poor for heavy loads.</div>
+  <div class="row"><span class="rn">SCAN (Elevator)</span>Arm sweeps from one end to other, servicing all pending requests in path, then reverses. Example (head=53, moving toward 0): 53→37→14→0 (reverse) →65→67→98→122→124→183. <b>Better than FCFS</b>. Starvation possible for requests just behind the head when it reverses.</div>
+  <div class="row"><span class="rn">C-SCAN</span>Circular SCAN: service requests only in one direction; when reaching end, immediately jump to opposite end without servicing return trip. <b>More uniform wait times</b> than SCAN (requests near recently-visited end of disk not favored). Treats disk as circular list. Standard choice for most systems.</div>
+  <p>NVM scheduling: FCFS or NOOP (no head seeks to minimize). Linux schedulers: <b>Deadline</b> — separate read/write queues sorted by LBA + FCFS queues; reads prioritized (processes block on read); 500ms max wait before serving oldest FCFS request (prevents starvation). <b>CFQ</b> — Completely Fair Queueing; 3 priority queues (real-time, best-effort, idle); anticipatory: waits briefly for more requests from same process. <b>NOOP</b> — pure FCFS with adjacent-request merging; best for fast NVM/CPU-bound systems with random access patterns.</p>
+  <div class="sub">Storage Device Management Steps</div>
+  <div class="kv"><span class="k">1. Low-level format</span><span class="v">physical: fill each sector/page with header + data area + trailer containing ECC. Factory-done. Establishes sector size (512B or 4KB). Marks defective sectors; substitutes spares.</span></div>
+  <div class="kv"><span class="k">2. Partitioning</span><span class="v">divide device into logical groups of consecutive blocks. OS treats each partition as separate device. Partition table written at fixed location (e.g., start of device). Boot flag indicates which partition to boot from.</span></div>
+  <div class="kv"><span class="k">3. Logical format</span><span class="v">create file system: write volume control block (superblock), root directory, free-space data structures onto partition. Also called "making a file system" (mkfs in Linux).</span></div>
+  <div class="kv"><span class="k">MBR</span><span class="v">Master Boot Record: very first sector of disk. Contains partition table (up to 4 primary partitions) + bootstrap code. BIOS reads MBR, executes boot code, which finds bootable partition and loads OS bootstrap (GRUB2, etc.).</span></div>
+  <div class="kv"><span class="k">ECC</span><span class="v">Error-Correcting Code: computed from data bytes, stored with each sector/page. On read: recompute ECC, compare with stored. Mismatch → error detected AND corrected (few bit errors = soft/recoverable error). Too many changes → hard error; sector marked bad, spare substituted. Parity = detect only (1 extra bit). ECC = detect + correct (multiple extra bits).</span></div>
+  <div class="kv"><span class="k">Swap-space mgmt</span><span class="v">dedicated partition or large file. Simpler structure than regular FS (no filenames/dirs). Allocated in large chunks. Linux: can use multiple swap areas with priorities.</span></div>
+  <div class="sub">RAID (Redundant Array of Inexpensive Disks)</div>
+  <p>Uses <b>redundancy</b> (mirroring or parity) and/or <b>striping</b> (parallel access across multiple disks) to improve reliability and/or performance. RAID is NOT a backup — protects against hardware failure, NOT accidental deletion or corruption.</p>
+  <table class="tbl">
+    <tr><th>Level</th><th>Technique</th><th>Min</th><th>Tolerates</th><th>Notes</th></tr>
+    <tr><td>RAID 0</td><td>Block striping only</td><td>2</td><td>None</td><td>Best performance; no fault tolerance; losing any disk loses all data</td></tr>
+    <tr><td>RAID 1</td><td>Mirroring</td><td>2</td><td>1 disk</td><td>100% overhead; reads can be parallelized; write = write to both</td></tr>
+    <tr><td>RAID 4</td><td>Stripe + dedicated parity</td><td>3</td><td>1 disk</td><td>Parity disk becomes I/O bottleneck for writes</td></tr>
+    <tr><td>RAID 5</td><td>Stripe + distributed parity</td><td>3</td><td>1 disk</td><td>Balanced I/O; most common for servers</td></tr>
+    <tr><td>RAID 6</td><td>Stripe + double parity</td><td>4</td><td>2 disks</td><td>Handles simultaneous dual failure; slower writes</td></tr>
+    <tr><td>RAID 0+1</td><td>Stripe sets, then mirror</td><td>4</td><td>1 stripe set</td><td>Mirror of two stripe sets</td></tr>
+    <tr><td>RAID 1+0</td><td>Mirror pairs, then stripe</td><td>4</td><td>Multiple individual</td><td>Better fault tolerance than 0+1</td></tr>
+  </table>
+</div>
+</div>
+
+<!-- COL 2: CH12 -->
+<div class="col">
+<div class="sec">
+  <div class="sec-title">Ch 12 — I/O Systems</div>
+  <div class="sub">I/O Hardware</div>
+  <div class="kv"><span class="k">Port</span><span class="v">connection point for device (serial port, USB port, network port/PHY)</span></div>
+  <div class="kv"><span class="k">Bus</span><span class="v">shared set of wires + protocol (PCIe: x1/x4/x8/x16 lanes, full-duplex, multiple generations; SATA; USB; SAS). PCIe gen3 x8 = 8GB/s. Daisy chain: A→B→B→computer also forms a bus.</span></div>
+  <div class="kv"><span class="k">Controller / HBA</span><span class="v">electronics operating port/bus/device. Host controller = computer end. Device controller = built into device (disk has controller with microcode, CPU, buffer cache). HBA = separate circuit board for complex protocols (Fibre Channel).</span></div>
+  <div class="kv"><span class="k">Device registers</span><span class="v">data-in (host reads input), data-out (host writes output), status (bits indicating device state: busy, error, data-ready), control (host writes commands). 1–4 bytes each; FIFO chips can buffer small bursts.</span></div>
+  <div class="kv"><span class="k">Memory-mapped I/O</span><span class="v">device control registers mapped into CPU physical address space. CPU communicates using standard load/store memory instructions — no special I/O instructions needed. Modern CPUs use this predominantly. Graphics cards: large memory-mapped region for frame buffer.</span></div>
+  <div class="kv"><span class="k">Port-mapped I/O</span><span class="v">older approach: special IN/OUT CPU instructions to communicate with I/O ports at specific addresses. Still used on x86 for some legacy devices (keyboard controller at 0x060).</span></div>
+  <div class="sub">I/O Control Methods</div>
+  <div class="row"><span class="rn">Polling (busy-wait)</span>CPU repeatedly reads device status register checking busy bit in loop (step 1 of handshake). Simple, predictable timing. Efficient when device responds quickly and consistently. Wastes CPU cycles when device is slow. ~3 CPU instructions per poll cycle. Some drivers use interrupts at low I/O rate, switch to polling at high rate (better throughput above threshold).</div>
+  <div class="row"><span class="rn">Interrupt-driven I/O</span>Device signals CPU via interrupt-request line when ready. CPU finishes current instruction → saves state (registers, PC) → looks up handler address in interrupt vector table (indexed by interrupt number) → jumps to interrupt handler → handler services device, acknowledges interrupt (clears it) → restores state, return-from-interrupt instruction. <b>Maskable</b> interrupts: can disable via CPU flag (used during critical sections). <b>Non-maskable</b>: cannot disable (used for hardware faults, memory errors). <b>Interrupt chaining</b>: vector entry → linked list of handlers (more devices than vector slots). <b>Priority levels</b>: high-priority preempts executing low-priority handler. <b>FLIH</b> (First-Level): minimal work — save state, queue request for SLIH. <b>SLIH</b> (Second-Level): actual processing, runs as schedulable thread. Software interrupts (traps) = system calls, page faults, division by zero.</div>
+  <div class="row"><span class="rn">DMA (Direct Memory Access)</span>Offloads bulk data transfer from CPU. CPU writes DMA command block to memory: {source address, destination address, byte count, flags}. CPU writes command block address to DMA controller register, then does other work. DMA controller seizes memory bus, transfers data word-by-word directly between device and memory, without CPU involvement. When complete, DMA controller interrupts CPU to signal completion. <b>Cycle stealing</b>: DMA momentarily blocks CPU from memory bus — CPU continues using cache. <b>Scatter-gather</b>: single DMA command covers non-contiguous memory regions (list of source/dest pairs). <b>DVMA</b>: uses virtual addresses (with IOMMU translation). Most effective for large transfers (network packets, disk blocks, graphics). Without DMA = PIO (Programmed I/O) = CPU feeds data byte-by-byte = wasteful.</div>
+  <div class="sub">Application I/O Interface</div>
+  <div class="kv"><span class="k">Device driver layer</span><span class="v">hides device-specific details. Exports standard interface upward to kernel I/O subsystem. Stack: application → kernel I/O subsystem → device driver → device controller → device. New hardware: write driver to standard interface; no OS changes needed.</span></div>
+  <div class="kv"><span class="k">Block device</span><span class="v">fixed-size blocks, random access. Interface: read(block#, buffer), write(block#, buffer), seek(position). Disks, SSDs. Raw I/O: bypass file system (databases use this for direct control).</span></div>
+  <div class="kv"><span class="k">Character device</span><span class="v">byte stream, sequential. Interface: get() returns next byte, put() writes byte. Keyboard, mouse, serial port. May include line discipline (buffering, editing: backspace handling).</span></div>
+  <div class="kv"><span class="k">Network socket I/O</span><span class="v">separate interface from disk. select()/poll(): check readiness of multiple sockets simultaneously with optional timeout. Separate from read/write/seek interface because network has different characteristics (datagrams, connections, variable latency).</span></div>
+  <div class="kv"><span class="k">Blocking I/O</span><span class="v">calling thread suspended, moved to wait queue until I/O completes, returned to ready queue, then resumes. Simple to program — thread context preserved automatically. Most common.</span></div>
+  <div class="kv"><span class="k">Nonblocking I/O</span><span class="v">returns immediately with whatever data available now (0 bytes to full buffer). Thread continues executing. Good for UI threads and event-driven servers. select() or poll() first to check readiness.</span></div>
+  <div class="kv"><span class="k">Asynchronous I/O</span><span class="v">submit request and return immediately (no data yet). OS performs full transfer in background. Completion notification via signal, callback, or completion port. Critical distinction from nonblocking: async = full transfer guaranteed eventually; nonblocking = partial data now or zero.</span></div>
+  <div class="sub">Kernel I/O Subsystem Services</div>
+  <div class="row"><span class="rn">I/O Scheduling</span>Reorder per-device wait queue to improve throughput, fairness, reduce average wait. OS builds queue of pending requests per device; I/O scheduler rearranges it. Example: disk arm near beginning; app1 wants end, app2 wants beginning, app3 wants middle → serve order 2,3,1 to minimize arm travel. Virtual memory system gets priority over application I/O requests.</div>
+  <div class="row"><span class="rn">Buffering</span>Memory area holding data in transit. Three purposes: ① <b>Speed mismatch</b>: buffer between fast producer and slow consumer (e.g., 1Gbps network → 100MB/s disk; buffer accumulates data). ② <b>Transfer-size adaptation</b>: network sends variable-size packets; disk works in fixed-size blocks → buffer allows assembly/disassembly. ③ <b>Copy semantics</b>: OS copies write() data to kernel buffer immediately → app can modify its buffer right after write() returns, regardless of when actual I/O occurs; guarantees data written to disk = data at time of write() call. <b>Double buffering</b>: two alternating buffers; producer fills buffer A while consumer drains buffer B — decouples them in time.</div>
+  <div class="row"><span class="rn">Caching</span>Fast-memory copy of frequently used data. Key difference from buffering: buffer IS the data (only copy in transit); cache is ADDITIONAL copy of data that also exists elsewhere (e.g., disk). Disk read cache: if block in cache, return immediately (no disk access). BSD UNIX buffer cache: ~85% hit rate. Page cache: pages of files cached in physical memory frames.</div>
+  <div class="row"><span class="rn">Spooling</span>Simultaneous Peripheral Operations On-Line. Buffer entire output job before sending to device that cannot handle interleaved streams (printer, tape). Spool daemon manages queue of complete jobs; sends one at a time. User's print job stored on disk; printer reads from disk. Allows multiple apps to "print" simultaneously.</div>
+  <div class="row"><span class="rn">Device Reservation</span>Exclusive device access via system calls (ioctl, open with O_EXCL). Prevents interleaving of operations on devices that can't handle it (tape drives). Risk: deadlock if two processes each hold one device and request the other's. OS may provide deadlock detection for device reservations.</div>
+  <div class="row"><span class="rn">Error Handling</span>Transient errors (network collision, soft ECC error) → retry transparently. Permanent hardware errors → return error code. Device driver handles retries, logs errors, escalates to OS if unrecoverable. OS may mark storage sectors bad and remap to spares.</div>
+  <div class="sub">I/O Performance Principles</div>
+  <p>I/O subsystem is frequently the system bottleneck. Key strategies: ① Reduce context switches: fewer interrupts via large DMA transfers. ② Eliminate unnecessary data copies: ideally device → user buffer directly via memory-mapping (zero-copy). ③ Reduce interrupts: polling for high-rate I/O (HPC networks); smart controllers with on-device processing. ④ Balance CPU, memory bandwidth, bus bandwidth, I/O bandwidth — bottleneck migrates. ⑤ Overlap I/O and computation (async I/O, DMA). ⑥ Cache hot data; prefetch predicted data. ⑦ Move processing to device when possible (checksum offload, protocol offload engines).</p>
+  <div class="sub">STREAMS (UNIX System V)</div>
+  <p>Full-duplex connection between user process and device driver as pipeline of processing modules. Components: <b>stream head</b> (kernel-user interface; system calls), <b>driver end</b> (device driver), <b>modules</b> (filters pushed between head and driver). Each module has read queue (upstream) and write queue (downstream). Messages (control or data) passed between modules. Allows dynamic assembly of protocol stacks (push TCP, IP, Ethernet modules onto network stream). Enables modular, reusable code. Asynchronous internally but presents synchronous interface to applications.</p>
+</div>
+</div>
+
+<!-- COL 3: CH13 -->
+<div class="col">
+<div class="sec">
+  <div class="sec-title">Ch 13 — File-System Interface</div>
+  <div class="sub">File Concept</div>
+  <div class="kv"><span class="k">File</span><span class="v">named collection of related information on secondary storage. Smallest allotment of logical secondary storage — data cannot be written to secondary storage except within a file.</span></div>
+  <div class="kv"><span class="k">File attributes</span><span class="v">Name (human-readable; only human-readable attribute), Identifier (unique inode number; non-human-readable internal name), Type, Location (device + pointer within device), Size (current bytes + maximum), Protection (access control), Timestamps (creation, last-modified, last-accessed)</span></div>
+  <div class="kv"><span class="k">File types</span><span class="v">encoded in extension (.exe .com .obj .c .java .sh .bat .xml .docx .gif .pdf .zip .mp4). UNIX: magic number in first bytes of file for binary files (e.g., ELF header for executables). macOS: creator attribute set by creating application. UNIX allows any extension — just a hint, not enforced.</span></div>
+  <div class="kv"><span class="k">File structure</span><span class="v">OS may define: none (pure byte stream — UNIX/Windows: maximum flexibility, each app interprets its own format); simple record structure; complex indexed structure. UNIX treats every file as sequence of 8-bit bytes — OS makes no interpretation. Only required structure: executable file format (OS must know how to load and run it).</span></div>
+  <div class="kv"><span class="k">Internal structure</span><span class="v">disk I/O in blocks; logical records packed into physical blocks. 1 logical record = 1 byte (UNIX). Files end at non-block boundary → internal fragmentation in last block (last block partially used = wasted space).</span></div>
+  <div class="sub">7 Basic File Operations</div>
+  <div class="row"><span class="rn">Create</span>① allocate space in file system ② create directory entry with file name, attributes, and pointer to FCB. Two distinct steps.</div>
+  <div class="row"><span class="rn">Open</span>search directory for filename → copy FCB to in-memory open-file table → return file descriptor/handle (index into per-process open-file table). Most operations require open first. open(name, mode) where mode: O_RDONLY, O_WRONLY, O_RDWR, O_CREAT, O_APPEND, etc.</div>
+  <div class="row"><span class="rn">Write</span>write(fd, buffer, count) → OS uses write pointer (= current-file-position pointer) to locate where to write in file; advances pointer by bytes written. Sequential writes advance automatically.</div>
+  <div class="row"><span class="rn">Read</span>read(fd, buffer, count) → OS uses current-file-position pointer; advances by bytes read. Read and write share same pointer per open file instance.</div>
+  <div class="row"><span class="rn">Seek (reposition)</span>lseek(fd, offset, whence) → moves current-file-position pointer to specified location. whence: SEEK_SET (from start), SEEK_CUR (from current), SEEK_END (from end). No actual I/O performed. Enables random access on sequential storage.</div>
+  <div class="row"><span class="rn">Delete</span>search directory for name → release all data blocks to free-space list → erase/mark-free directory entry. Hard links: block space freed only when reference count drops to 0 (last link deleted). unlink() in UNIX.</div>
+  <div class="row"><span class="rn">Truncate</span>erase file contents (free all data blocks) but keep file attributes (name, permissions, timestamps). Reset file size to 0. Allows reuse without delete + recreate cycle. ftruncate() can also truncate to specific length.</div>
+  <div class="sub">Open-File Table — Two-Level Structure</div>
+  <div class="kv"><span class="k">Per-process table</span><span class="v">current file pointer (read/write position, unique per open), access mode (read/write/append), pointer to system-wide entry. Duplicated on fork() → parent and child share same open-file table entries initially (changes to file pointer affect both).</span></div>
+  <div class="kv"><span class="k">System-wide table</span><span class="v">FCB copy, open count (# processes currently using this entry), disk location cached, access dates. Process-independent info. Multiple per-process entries can point to same system-wide entry (same file opened by multiple processes).</span></div>
+  <div class="kv"><span class="k">File descriptor</span><span class="v">UNIX: small non-negative integer returned by open(). Index into per-process table. fd=0 stdin, 1=stdout, 2=stderr (pre-opened). "File handle" in Windows. Inherited by child processes (fork). O_CLOEXEC closes on exec().</span></div>
+  <div class="kv"><span class="k">Open count</span><span class="v">decremented on each close(). When reaches 0: copy updated metadata to disk, remove system-wide entry, release all file locks. BSD UNIX: ~85% of directory structure hits are cache hits — avoids disk accesses.</span></div>
+  <div class="sub">File Locking</div>
+  <div class="kv"><span class="k">Shared lock</span><span class="v">multiple processes can hold simultaneously (reader lock). For concurrent read access.</span></div>
+  <div class="kv"><span class="k">Exclusive lock</span><span class="v">only one process at a time (writer lock). Blocks all other shared and exclusive requests.</span></div>
+  <div class="kv"><span class="k">Mandatory locking</span><span class="v">OS enforces: process CANNOT access locked region without acquiring lock (Windows default). System ensures integrity.</span></div>
+  <div class="kv"><span class="k">Advisory locking</span><span class="v">OS provides mechanism but does NOT enforce: cooperative processes check and acquire locks; uncooperative ones can ignore (UNIX default — flock(), fcntl(), lockf()). Programmers must use correctly.</span></div>
+  <div class="kv"><span class="k">Lock granularity</span><span class="v">file-level (entire file) or byte-range (specific region of file). Java: FileLock(begin, end, shared). File locks can deadlock — same precautions as thread locks apply.</span></div>
+  <div class="sub">Access Methods</div>
+  <div class="kv"><span class="k">Sequential</span><span class="v">process records one-by-one in order; file pointer auto-advances. read_next(), write_next(). Basis: tape model. Most common (compilers, editors, most file processing). Works on all device types.</span></div>
+  <div class="kv"><span class="k">Direct / Random</span><span class="v">access any fixed-length logical record by number in any order. read(n), write(n), seek(n). Basis: disk model. Used by databases, OS swap, indexed structures. Formula: relative_block = n × record_size (for fixed records).</span></div>
+  <div class="kv"><span class="k">Indexed access</span><span class="v">index file maps search keys to relative block#; use relative block for direct access to data file. Multiple levels of indexes for large files. Built on top of direct-access method. Used in ISAM, B-tree file organizations.</span></div>
+  <div class="sub">Directory Structures</div>
+  <div class="row"><span class="rn">Single-Level</span>All files in one directory. Simple. Problems: naming conflicts among users (user A and user B both want "test.c"); long linear search time as number of files grows.</div>
+  <div class="row"><span class="rn">Two-Level</span>Master File Directory (MFD) contains per-user User File Directories (UFD). Separate namespaces per user. Path = /username/filename. Problem: no cross-user sharing; user can't organize files into subcategories.</div>
+  <div class="row"><span class="rn">Tree-Structured</span>Generalize two-level to arbitrary depth. Absolute path from root (/home/user/docs/report.pdf). Relative path from current working directory (cwd). mkdir(), rmdir(), chdir() system calls. Delete non-empty directory: must empty first (UNIX) or recursive delete (Windows). Directories implemented as special type of file. Most common structure today.</div>
+  <div class="row"><span class="rn">Acyclic-Graph</span>Allow file/dir sharing: multiple directory entries point to same FCB (inode). <b>Hard link</b>: directory entry directly stores inode#. Link count in FCB: space freed only when count=0. Cannot hard-link directories (would create cycles). <b>Symbolic (soft) link</b>: special file containing path string. Can link dirs; can cross filesystem boundaries; dangling reference if target deleted. Extra path resolution step needed.</div>
+  <div class="row"><span class="rn">General Graph</span>Allow cycles (e.g., symlink from subdir to parent). Problem: traversal algorithms (ls -R, find) may loop forever. Solutions: ignore links during traversal; limit traversal depth; or use garbage collection (mark-and-sweep) to find and reclaim space unreachable from root. Self-referencing directories possible.</div>
+  <div class="sub">Protection</div>
+  <div class="kv"><span class="k">ACL</span><span class="v">Access Control List: ordered list of (user/group, allowed-operations) per file/dir. Very precise. Variable length — can be large on many-user systems. UNIX uses condensed 3-class version for efficiency.</span></div>
+  <div class="kv"><span class="k">UNIX permission bits</span><span class="v">9 permission bits: [owner: rwx][group: rwx][world/other: rwx]. r=4, w=2, x=1; chmod 755 = rwxr-xr-x. Additional: setuid bit (execute with owner's privileges), setgid, sticky bit (only owner can delete from directory). umask: default permission mask subtracted from new file permissions.</span></div>
+  <div class="kv"><span class="k">Access types</span><span class="v">read (r), write (w), execute (x for files; traverse/enter for directories), append, delete, list directory. Different OSes provide different granularity of control.</span></div>
+  <div class="sub">Memory-Mapped Files</div>
+  <p>Map file region into process virtual address space via mmap() (UNIX) / CreateFileMapping()+MapViewOfFile() (Windows). File data accessed using regular memory read/write instructions — no read()/write() system calls per access. Pages loaded on demand (page fault brings in page from file). Dirty pages written back lazily at munmap() or by OS. Multiple processes mapping same file share same physical pages → implicit shared memory for IPC. OS internally uses memory-mapped files for exec() loading (maps text/data segments). Faster than explicit read/write for large random-access files. Risk: writing beyond mapped region causes SIGBUS. Limitation: changes not immediately durable — need msync() for guaranteed persistence.</p>
+</div>
+</div>
+
+<!-- COL 4: CH14 -->
+<div class="col">
+<div class="sec">
+  <div class="sec-title">Ch 14 — FS Implementation (14.1–14.5)</div>
+  <div class="sub">14.1 File-System Structure — Layered Design</div>
+  <p>App → <b>Logical FS</b> (metadata, FCBs, dirs, protection) → <b>File-org module</b> (logical↔physical block mapping, free-space mgr) → <b>Basic FS</b> (block I/O, buffer/cache mgmt) → <b>I/O control</b> (device drivers, interrupt handlers) → <b>Devices</b></p>
+  <div class="kv"><span class="k">FCB / inode</span><span class="v">File Control Block: permissions, timestamps, owner UID/GID, size, data block pointers. Does NOT store filename (filename in directory entry). Unique numeric identifier per file.</span></div>
+  <div class="kv"><span class="k">Volume ctrl block</span><span class="v">per volume: total block count, block size in bytes, free-block count + free-block pointer list, free-FCB count + FCB pointer list. UFS=superblock. NTFS=stored in master file table (MFT).</span></div>
+  <div class="kv"><span class="k">Boot ctrl block</span><span class="v">first block of volume if bootable; contains info to boot OS. UFS=boot block; NTFS=partition boot sector. Empty if volume has no OS.</span></div>
+  <div class="kv"><span class="k">Directory structure</span><span class="v">per file system; maps filenames to identifiers (inode numbers). In UFS: (name, inode#) pairs. In NTFS: stored within MFT.</span></div>
+  <div class="kv"><span class="k">Common file systems</span><span class="v">UNIX: UFS (BSD FFS), ext2/3/4; Windows: FAT, FAT32, NTFS; Removable: exFAT, FAT32; CD/DVD: ISO 9660; Network: NFS, SMB/CIFS; Distributed: HDFS, Google GFS</span></div>
+  <div class="sub">14.2 File-System Operations — Structures Used</div>
+  <p><b>On-storage (persistent):</b> boot control block, volume control block (superblock), directory structure, per-file FCB (inode).</p>
+  <p><b>In-memory (loaded at mount, discarded at unmount):</b> mount table (each mounted volume's info), directory-structure cache (recently-used directory entries to avoid disk access), system-wide open-file table (FCB copy + open count per open file), per-process open-file table (pointer to sys-wide entry, current file position, access mode), I/O buffers (data blocks in transit).</p>
+  <div class="kv"><span class="k">open() flow</span><span class="v">search dir (cache→disk) → if already open: add per-process entry pointing to existing sys-wide entry → else: read FCB from disk, create sys-wide entry, create per-process entry → return fd.</span></div>
+  <div class="kv"><span class="k">close() flow</span><span class="v">remove per-process entry → decrement open count → if 0: write metadata to disk, remove sys-wide entry, release locks.</span></div>
+  <div class="kv"><span class="k">Create flow</span><span class="v">allocate new FCB → read dir into memory → update with new filename+FCB id → write dir back to disk.</span></div>
+  <div class="sub">14.3 Directory Implementation</div>
+  <div class="row"><span class="rn">Linear List</span>(filename, inode#) array or linked list. Simple. O(n) search. Cache recently-used entries. Sorted → binary search O(log n) but complex insert/delete. Best for small directories.</div>
+  <div class="row"><span class="rn">Hash Table</span>Linear list + hash function maps filename → bucket index → pointer to entry. O(1) average search — hash gives direct index, then linear search only within collision chain. Collision handling: <b>chaining</b> (linked list per hash bucket = chained-overflow hash table). Advantage: much faster than pure linear list for large directories. Problem: fixed size at creation time; resizing requires rehashing all existing entries (expensive). Modern FS use this: ext4 uses hash tree (extensible hashing = htree); avoids resize problem by progressively splitting buckets.</div>
+  <div class="sub">14.4 Allocation Methods</div>
+  <div class="row"><span class="rn">Contiguous</span>File = consecutive blocks. Dir stores (start block, length). <b>Seq:</b> read start,+1,+2 — fast. <b>Direct:</b> block i = start+i — immediate. Problems: ① External fragmentation — scattered holes after create/delete; fix: compaction (expensive offline). ② Must declare file size at creation (over-estimate wastes space; under-estimate forces relocation). Solution: <b>extents</b> = contiguous chunk + link to next extent (used by VxFS, ext4).</div>
+  <div class="row"><span class="rn">Linked Allocation</span>File = linked list of blocks scattered anywhere. Directory stores (first block ptr, last block ptr). Each block contains: data + pointer to next block (4 bytes per 512-byte block = 0.78% overhead). <b>No external fragmentation</b> — any free block usable. <b>Dynamic growth</b> — no pre-declaration of size. <b>Sequential access:</b> follow pointers block-by-block (acceptable). <b>Direct access:</b> to reach block i, must follow i pointers from start — potentially i disk seeks (terrible for large i). Reliability: one corrupt pointer damages rest of file. Solution: clusters (group of k blocks treated as one linked unit; reduces pointer overhead and seek count, but increases internal frag). <b>FAT variant</b>: extract entire linked list into separate File Allocation Table at volume start; walk FAT in memory (no disk seeks) to find all block addresses, then do one seek. FAT12/FAT16/FAT32 = index entry sizes (12, 16, 32 bits). Used in USB drives, SD cards, older Windows. Still requires O(n) FAT entries for file of n blocks.</div>
+  <div class="row"><span class="rn">Indexed</span>Each file has an <b>index block</b> = array of block addresses. Dir → index block → block[i]. Supports direct access; no external frag. Problem: entire index block overhead even for 1-block files. Handle large files: ① <b>Linked index blocks</b> (chain index blocks for huge files). ② <b>Multilevel</b>: 1st-level→2nd-level→data; 2 levels with 4KB blocks = 1024²×4KB ≈ 4GB max. ③ <b>UNIX combined inode</b>: 12 direct ptrs (48KB) + single indirect (4MB) + double indirect (4GB) + triple indirect (4TB).</div>
+  <table class="tbl">
+    <tr><th>Method</th><th>Sequential</th><th>Direct</th><th>Ext Frag</th><th>Grow File</th><th>Key Weakness</th></tr>
+    <tr><td>Contiguous</td><td>Fast (no seeks)</td><td>Fast (start+i)</td><td>YES</td><td>Hard (relocate)</td><td>External frag; pre-declaration</td></tr>
+    <tr><td>Linked</td><td>OK (follow ptrs)</td><td>SLOW (O(i) seeks)</td><td>None</td><td>Easy (any block)</td><td>Direct access; reliability</td></tr>
+    <tr><td>FAT</td><td>OK</td><td>OK (walk FAT in RAM)</td><td>None</td><td>Easy</td><td>FAT size; still O(n) for n blocks</td></tr>
+    <tr><td>Indexed</td><td>OK</td><td>Fast (2 accesses)</td><td>None</td><td>Easy</td><td>Index block overhead for tiny files</td></tr>
+  </table>
+  <div class="sub">14.5 Free-Space Management</div>
+  <div class="row"><span class="rn">Bit Vector</span>1 bit/block: 1=free, 0=allocated. CPU bit-ops find first free block efficiently. Easy to find N contiguous free blocks. Problem: must keep in memory; 1TB disk/4KB blocks = 256MB bitmap.</div>
+  <div class="row"><span class="rn">Linked Free List</span>All free blocks linked; ptr to first cached in memory. Space-efficient. O(1) allocation (take head). Problem: traversal slow (one I/O per block). Traversal rare — usually just need next free block. Poor for finding contiguous space.</div>
+  <div class="row"><span class="rn">Grouping</span>First free block stores n block addresses: first n−1 are free; last = ptr to next group. One disk read yields n−1 free addresses. Better batch allocation than plain linked list.</div>
+  <div class="row"><span class="rn">Counting</span>Store (first_free_block, count) pairs for contiguous free runs. Shorter list when many contiguous free regions. Works well with contiguous allocation. Total entries ≪ total blocks.</div>
+  <div class="row"><span class="rn">Space Maps (ZFS)</span>For petabyte-scale FS. Device divided into metaslab regions; each has a space map (append-only log of alloc/free ops). Merged into sorted B-tree of free extents when needed. Efficient for massive free-space management without huge bitmaps.</div>
+  <div class="row"><span class="rn">TRIM (NVM)</span>OS sends TRIM/UNMAP command to NVM device when blocks freed, identifying freed LBAs. Device FTL proactively erases those NAND blocks during idle time. Without TRIM: invalid data accumulates; GC does extra work on every write (write amplification ↑). With TRIM: GC skips known-invalid blocks → better sustained write perf + longer lifespan. HDDs don't need TRIM (overwrite in-place). Linux: fstrim or mount with discard option.</div>
+  <div class="sub">Key Terms &amp; Implementation Facts</div>
+  <div class="kv"><span class="k">FCB / inode</span><span class="v">per-file metadata structure. Does NOT contain filename (filename is in directory entry). UNIX inode = FCB with 12 direct + single/double/triple indirect block pointers.</span></div>
+  <div class="kv"><span class="k">File descriptor (fd)</span><span class="v">UNIX integer returned by open(); index into per-process open-file table. fd 0/1/2 = stdin/stdout/stderr. Inherited by child (fork). Closed on exec unless O_CLOEXEC.</span></div>
+  <div class="kv"><span class="k">FAT / FAT32</span><span class="v">Linked list stored in table at volume start. FAT entry = next block# or EOC or 0 (free). FAT32: 32-bit entries, max ~2TB volume, 4GB file. Used in USB drives, SD cards.</span></div>
+  <div class="kv"><span class="k">Cluster</span><span class="v">group of blocks as one allocation unit. Reduces pointer/bitmap overhead, improves throughput. Increases internal fragmentation (last cluster partially used).</span></div>
+  <div class="kv"><span class="k">NTFS</span><span class="v">Windows NT FS. MFT (Master File Table) = relational DB, one row per file/dir. Small file data lives inside MFT ("resident data"). Journaling via $LogFile. Supports compression, encryption, hard links, reparse points. Max volume 16EB.</span></div>
+  <div class="kv"><span class="k">ext4</span><span class="v">Default Linux FS. Improvements over ext3: extents (contiguous block ranges, less metadata), delayed allocation, journal checksums. Max file 16TB, volume 1EB. Backward compatible with ext2/ext3.</span></div>
+  <div class="kv"><span class="k">VFS</span><span class="v">Virtual File System: abstraction layer above all FS types. Uniform syscall interface. vnode = generalized inode (local, network, devices). Allows ext4, NTFS, NFS, tmpfs to coexist.</span></div>
+  <div class="kv"><span class="k">Mount / Unmount</span><span class="v">mount: attach FS to mount point in dir tree; OS reads superblock; adds mount table entry. Unmount: flush writes; mark FS clean; remove entry. Cannot unmount if any files open.</span></div>
+</div>
+</div>
+
+</div><!-- end grid4 -->
+</div><!-- end body-wrap -->
+</div><!-- end page 2 -->
+
+</body>
+</html>
